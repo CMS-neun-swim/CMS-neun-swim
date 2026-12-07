@@ -148,6 +148,10 @@ app.use((err, _req, res, _next) => {
   res.status(500).render('error', { message: 'Terjadi kesalahan pada server.' });
 });
 
-app.listen(config.port, () => {
-  console.log(`Neun CMS berjalan di http://localhost:${config.port}`);
-});
+export { app };
+
+if (process.env.VERCEL !== '1') {
+  app.listen(config.port, () => {
+    console.log(`Neun CMS berjalan di http://localhost:${config.port}`);
+  });
+}
