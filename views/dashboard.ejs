@@ -1,0 +1,58 @@
+<%- include('partials/head', { title: 'Ringkasan' }) %>
+<body>
+<%- include('partials/header') %>
+<%
+  const rp = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
+  const reports = [
+    ['Pengguna yang daftar (semua)', 'ALL', summary.total],
+    ['Pengguna belum membayar', 'UNPAID', summary.unpaid],
+    ['Pengguna sudah membayar', 'PAID', summary.paid],
+    ['Kedaluwarsa / dibatalkan', 'EXPIRED', summary.expired],
+  ];
+%>
+<main class="wrap">
+    <h1>Ringkasan pendaftaran</h1>
+
+    <section class="stats" aria-label="Ringkasan">
+        <a class="stat" href="/pendaftar?status=ALL">
+            <span class="stat-label">Pengguna yang daftar</span>
+            <span class="stat-value"><%= summary.total %></span>
+        </a>
+        <a class="stat stat-warn" href="/pendaftar?status=UNPAID">
+            <span class="stat-label">Belum membayar</span>
+            <span class="stat-value"><%= summary.unpaid %></span>
+            <span class="stat-sub">Potensi <%= rp(summary.unpaidAmount) %></span>
+        </a>
+        <a class="stat stat-ok" href="/pendaftar?status=PAID">
+            <span class="stat-label">Sudah membayar</span>
+            <span class="stat-value"><%= summary.paid %></span>
+            <span class="stat-sub">Terkumpul <%= rp(summary.paidAmount) %></span>
+        </a>
+        <a class="stat stat-err" href="/pendaftar?status=EXPIRED">
+            <span class="stat-label">Kedaluwarsa / dibatalkan</span>
+            <span class="stat-value"><%= summary.expired %></span>
+        </a>
+    </section>
+
+    <h2>Ekspor laporan</h2>
+    <p class="muted">Unduh data lengkap per kategori dalam format Excel atau PDF.</p>
+    <table class="table report-table">
+        <thead>
+        <tr><th>Laporan</th><th class="num">Jumlah</th><th>Unduh</th></tr>
+        </thead>
+        <tbody>
+        <% reports.forEach(function (r) { %>
+        <tr>
+            <td><%= r[0] %></td>
+            <td class="num"><%= r[2] %></td>
+            <td class="actions">
+                <a class="btn btn-primary btn-sm" href="/export?type=<%= r[1] %>&amp;format=xlsx">Excel</a>
+                <a class="btn btn-ghost btn-sm" href="/export?type=<%= r[1] %>&amp;format=pdf">PDF</a>
+            </td>
+        </tr>
+        <% }); %>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

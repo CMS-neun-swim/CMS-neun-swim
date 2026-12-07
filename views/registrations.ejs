@@ -1,0 +1,76 @@
+<%- include('partials/head', { title: 'Pendaftar' }) %>
+<body>
+<%- include('partials/header') %>
+<%
+  const tabs = [['ALL', 'Semua', summary.total], ['UNPAID', 'Belum membayar', summary.unpaid], ['PAID', 'Sudah membayar', summary.paid], ['EXPIRED', 'Kedaluwarsa', summary.expired]];
+%>
+<main class="wrap">
+    <h1>Pendaftar</h1>
+
+    <nav class="tabs" aria-label="Filter status">
+        <% tabs.forEach(function (t) { %>
+        <a href="/pendaftar?status=<%= t[0] %>" class="<%= status === t[0] ? 'on' : '' %>"><%= t[1] %> <span class="count"><%= t[2] %></span></a>
+        <% }); %>
+    </nav>
+
+    <div class="toolbar">
+        <form action="/pendaftar" method="get" class="search" role="search">
+            <input type="hidden" name="status" value="<%= status %>">
+            <input type="search" name="q" value="<%= q %>" placeholder="Cari nama, no. pendaftaran, email, telepon" aria-label="Cari">
+            <button type="submit" class="btn btn-primary btn-sm">Cari</button>
+            <% if (q) { %><a href="/pendaftar?status=<%= status %>" class="btn btn-ghost btn-sm">Reset</a><% } %>
+        </form>
+        <div class="actions">
+            <span class="muted">Ekspor <%= typeLabel %>:</span>
+            <a class="btn btn-ghost btn-sm" href="/export?type=<%= status %>&amp;format=xlsx">Excel</a>
+            <a class="btn btn-ghost btn-sm" href="/export?type=<%= status %>&amp;format=pdf">PDF</a>
+        </div>
+    </div>
+
+    <p class="muted"><%= result.total %> data<% if (q) { %> untuk pencarian "<strong><%= q %></strong>"<% } %></p>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>No. Pendaftaran</th><th>Peserta</th><th>Program</th><th>Akun</th>
+                <th class="num">Biaya</th><th>Status</th><th>Tgl Daftar</th><th>Batas Bayar / Dibayar</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% if (result.items.length === 0) { %>
+            <tr><td colspan="8" class="empty">Tidak ada data.</td></tr>
+            <% } %>
+            <% result.items.forEach(function (r) { %>
+            <tr>
+                <td class="nowrap"><strong><%= r.regNumber %></strong></td>
+                <td><%= r.participantName %><br><small class="muted"><%= r.phone %></small></td>
+                <td><%= r.programLabel %><br><small class="muted"><%= r.swimLevelLabel %></small></td>
+                <td><%= r.userName %><br><small class="muted"><%= r.userEmail %></small></td>
+                <td class="num nowrap"><%= r.feeText %></td>
+                <td><span class="badge b-<%= r.status %>"><%= r.statusLabel %></span></td>
+                <td class="nowrap"><%= r.createdText %></td>
+                <td class="nowrap">
+                    <% if (r.status === 'PAID') { %>
+                        <%= r.paidText %>
+                        <% if (r.paymentType) { %><br><small class="muted">via <%= r.paymentType %></small><% } %>
+                    <% } else { %>
+                        <%= r.deadlineText %>
+                    <% } %>
+                </td>
+            </tr>
+            <% }); %>
+            </tbody>
+        </table>
+    </div>
+
+    <% if (result.totalPages > 1) { %>
+    <nav class="pager" aria-label="Halaman">
+        <% if (result.page > 0) { %><a class="btn btn-ghost btn-sm" href="<%= link(result.page - 1) %>">&larr; Sebelumnya</a><% } %>
+        <span class="muted">Halaman <%= result.page + 1 %> dari <%= result.totalPages %></span>
+        <% if (result.page + 1 < result.totalPages) { %><a class="btn btn-ghost btn-sm" href="<%= link(result.page + 1) %>">Berikutnya &rarr;</a><% } %>
+    </nav>
+    <% } %>
+</main>
+</body>
+</html>

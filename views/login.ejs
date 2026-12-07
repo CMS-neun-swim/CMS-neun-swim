@@ -1,0 +1,35 @@
+<%- include('partials/head', { title: 'Masuk Admin' }) %>
+<body class="center">
+<main class="login-box">
+    <h1>Neun Swimming Registration System</h1>
+    <p class="muted">CMS Admin. Masuk dengan akun Google yang terdaftar sebagai admin.</p>
+
+    <% if (!googleClientId) { %>
+    <div class="alert alert-error" role="alert">Login Google belum dikonfigurasi (GOOGLE_CLIENT_ID kosong).</div>
+    <% } else { %>
+    <div id="login-config" data-client-id="<%= googleClientId %>" data-login-url="/auth/google">
+        <div id="g-button" class="g-button"></div>
+        <p id="login-error" class="alert alert-error" role="alert" hidden></p>
+    </div>
+    <% } %>
+    <form id="pw-login" style="margin-top:1rem">
+        <input type="email" name="email" placeholder="Email" required style="display:block;width:100%;margin:.5rem 0;padding:.5rem">
+        <input type="password" name="password" placeholder="Password" required style="display:block;width:100%;margin:.5rem 0;padding:.5rem">
+        <button type="submit" style="padding:.5rem 1rem">Masuk</button>
+        <p id="pw-error" class="alert alert-error" role="alert" hidden></p>
+    </form>
+    <script>
+    document.getElementById('pw-login')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const r = await fetch('/auth/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:fd.get('email'),password:fd.get('password')})});
+      const d = await r.json().catch(()=>({}));
+      if (!r.ok) { const el=document.getElementById('pw-error'); el.textContent=d.message||'Login gagal'; el.hidden=false; return; }
+      window.location.href = d.redirect || '/';
+    });
+    </script>
+</main>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="/js/login.js" defer></script>
+</body>
+</html>
